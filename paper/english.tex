@@ -1,0 +1,140 @@
+\Study{Escaping the Flowlight Glass Factory}{A Deadline for Search and a Lower Bound on Emergency Supplies}
+
+\begin{abstract}
+When the supervisor is missing and the workshop looks unfamiliar, how can a worker leave within five minutes? We propose checking the candidate sectors in a fixed order, repeating the sweep as needed, and crossing the real exit as soon as it is recognized. Suppose the exit is fixed, false positives are impossible, and at most $e$ visits to the real exit can fail to reveal it. A budget of $n(e+1)$ inspections is necessary and sufficient to guarantee escape among $n$ sectors. We also examine the instruction to apply the remaining orange-red tags if the search fails. If the worker has discarded all such tags, no replacement arrives, and the action must use at least one tag, no initial stock can compensate for an insufficient search budget. Allowing the worker to retain a tag can make the fallback feasible, but rescue still requires a separate mechanism. Lean 4 verifies the search bound, an inventory algorithm, and their composition.
+\end{abstract}
+\keywords{rules horror, bounded search, imperfect information, resource constraints, formal verification}
+
+\section{Scope of the text}
+
+The Flowlight Glass Factory narrative contains instructions for several occupations and locations. We examine the seventh edition of the workshop manual and its end sheet. W and T denote their respective clauses, numbered as in the archived text \cite{factory}. Stock counts only the orange-red tags currently available to the worker. Applied, discarded, and inaccessible tags do not count.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Clause & Event or instruction & Resource interpretation \\
+\midrule
+W5 & A blue product prompts application of one tag and ends the shift. & Spend one tag. The incident does not recur that day. \\
+W6 & Two tags are the normal minimum. At two, replenishment is already due. & Check for two tags. Record delivery as a separate event. \\
+W8 & A fading emblem prompts disposal of the orange-red tags and departure under guidance. & Retain at most zero tags. \\
+W9 & With no supervisor and an unfamiliar workshop, search for an exit and use remaining tags on timeout. & If no exit is found, check stock and apply all remaining tags. \\
+T2 & A blue tag invokes W9 but must remain attached. & Exclude blue tags from removal. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The crucial ambiguity concerns the reference to W8 in W9. A worker might first discard the tags, then discover that the supervisor is missing and the workshop unfamiliar, and still find no exit after five minutes. We call this the sequential reading. If W9 supersedes W8 at the outset, the worker may skip disposal. Our counterexample does not cover that reading. Five minutes determines the search deadline. We infer no walking speed or distribution of exits from it.
+
+\section{Finding a way out}
+
+\subsection{Available information}
+
+Divide the search space into $n\geq1$ sectors numbered from zero. The five-minute budget permits $t$ inspections, including time for movement and passage through the exit. Exactly one sector $i$ contains a traversable exit and its location stays fixed. A visit elsewhere gives a negative observation. At $i$, the environment may hide the exit on at most $e$ visits in the entire search, or reveal it earlier. Recognition leads to immediate passage. Exhausting the budget leads to waiting. We assume that inspection and passage through a real exit are safe and that a lookalike opening cannot cause a false positive. These conditions and the partition are modeling assumptions.
+
+Until success, every observation is negative. Along this history a deterministic policy specifies a finite list $x$ of inspections. This list describes actions only until success. Execution can stop early. The policy can respond to earlier failures without knowing the true location in advance.
+
+\begin{lemma}[A witness to failure]
+Write $c_i(x)$ for the number of occurrences of $i$ in $x$. With the exit at $i$, a run can end in waiting if and only if $c_i(x)\leq e$.
+\end{lemma}
+\begin{proof}
+Induct on the list. An empty list leads to waiting. A first inspection outside $i$ consumes no error allowance. At $i$, a run ending in waiting must hide the exit on this visit, reducing both the allowance and the number of remaining visits to $i$ by one. The result follows by induction. Every nonempty list admits a next step, so the guarantee cannot hold vacuously because executions are absent.
+\end{proof}
+
+\begin{theorem}[Timed escape]
+A policy using at most $t$ inspections guarantees passage out of the workshop for every exit location and every permitted sequence of missed detections if and only if
+\[
+ n(e+1)\leq t.
+\]
+\end{theorem}
+\begin{proof}
+The lemma requires at least $e+1$ inspections of each sector along the all-negative history. The sum of visit counts cannot exceed the list length. Conversely, repeat the order $0,\ldots,n-1$ for $e+1$ sweeps. At least one inspection of the true sector must reveal the exit. The worker crosses immediately. The longest list meets the lower bound.
+\end{proof}
+
+If five inspections fit into five minutes and there are no misses, one sweep can cover five sectors. With three sectors and one possible miss, every list of five inspections visits some sector at most once. Place the exit there and hide it on that visit, if any. Six inspections suffice for two sweeps. These numbers illustrate the boundary. The text does not specify the area, travel speed, or error allowance.
+
+\section{Inventory semantics and backward calculation}
+
+Let $\mathbb N$ include zero. For an event list $w$ and initial stock $s$, let $F(s,w)$ mean that some legal retention choices allow every event to be executed. An empty list is feasible. A check $C_k$ requires $s\geq k$ and leaves stock unchanged. A use $U_n$ requires $s\geq n$ and consumes $n$ tags. A delivery $G_b$ adds $b$. A retention order $R_h$ permits any remaining stock $y$ up to the specified cap, giving
+\[
+ F(s,R_h w)\ \Longleftrightarrow\
+ \exists y\in\mathbb N,\quad y\leq s\ \land\ y\leq h\ \land\ F(y,w).
+\]
+In particular, $R_0$ resets stock to zero. This is the original disposal order. Positive caps are proposed amendments.
+
+Following the backward reasoning of predicate transformers \cite{ewd}, define $D(w)\in\mathbb N\cup\{\bot\}$ recursively. The symbol $\bot$ denotes infeasibility. The empty list requires zero. If $D(w)=\bot$, prefixing any event gives $\bot$ again. Otherwise write $D(w)=d$ and set
+\begin{align*}
+ D(C_k w)&=\max(k,d), &D(U_n w)&=n+d,\\
+ D(G_b w)&=\max(0,d-b), &D(R_h w)&=
+ \begin{cases}d,&d\leq h,\\ \bot,&d>h.\end{cases}
+\end{align*}
+
+\begin{theorem}[Exact feasible set]
+For every finite list $w$, the feasible set of initial stocks is empty if $D(w)=\bot$. Otherwise it is $\{s\in\mathbb N:s\geq D(w)\}$.
+\end{theorem}
+\begin{proof}
+Induct on the list. The empty case follows from the definition. No preceding action can produce a stock satisfying an infeasible suffix. Now suppose the suffix requires at least $d$ tags. A check must satisfy both thresholds. A use must leave $d$ tags available, and a delivery must bring the total to at least $d$. A retention decision admits a suitable $y$ precisely when $d\leq s$ and $d\leq h$. Necessity follows by transitivity, and $y=d$ witnesses sufficiency. This gives the four recurrence clauses.
+\end{proof}
+
+\begin{theorem}[A policy independent of future events]
+The single policy that retains $\min(s,h)$ tags at each $R_h$ executes exactly the feasible lists for each initial stock.
+\end{theorem}
+\begin{proof}
+By the feasible-set theorem, suffix feasibility is monotone in stock. If some $y$ suffices, keeping the largest permitted number also suffices. Induct over the remaining events. The converse holds because each retention is legal. Even when candidate lists share a long prefix, the policy need not identify which suffix will follow.
+\end{proof}
+
+\section{Composing the workshop instructions}
+
+Let $L$ mean that no exit has been found at the five-minute check. After passing the routine check and encountering a fading emblem, the worker might receive $b$ tags between disposal and the fallback. If $k$ is the minimum required for that action, the list is
+\[
+ w=C_2 R_h G_b
+ \begin{cases}
+ C_kR_0,& L,\\
+ \varepsilon,&\neg L.
+ \end{cases}
+\]
+The suffix $C_kR_0$ checks the stock and then uses it all. With $k=1$ at least one tag must be applied. With $k=0$ an empty application counts. These readings differ only at zero stock.
+
+\begin{proposition}[Smallest exception]
+When $L$ holds, put $q=\max(0,k-b)$. Feasibility is equivalent to
+\[
+ s\geq\max(2,q)\qquad\text{and}\qquad h\geq q.
+\]
+If the exit is found, the only inventory condition in the fragment is $s\geq2$.
+\end{proposition}
+\begin{proof}
+Backward evaluation gives $D(C_kR_0)=k$. The delivery reduces this to $q$. Retention fails if $q>h$ and otherwise preserves the demand. The routine check supplies the remaining condition. With no fallback, start from the empty suffix.
+\end{proof}
+
+\begin{theorem}[Escape and compliance]
+Fix an inspection list $x$ and an initial stock $s\geq2$. Every possible execution satisfies the selected resource duties if and only if $x$ guarantees escape or $k\leq\min(s,h)+b$.
+\end{theorem}
+\begin{proof}
+A successful execution does not require the emergency application. If escape is not guaranteed, some execution ends in waiting. The preceding proposition then requires $\min(s,h)+b\geq k$. Conversely, that inequality handles every waiting execution. The two outcomes exhaust the search model.
+\end{proof}
+
+For $h=b=0$ and $k=1$, we have $q=1>h$. Even a million tags leave zero after disposal. If an empty application counts or a single replacement arrives, the normal minimum suffices. Thus under the strict nonempty reading, finding the real exit before the deadline is the only way to guarantee compliance with this fragment under the original disposal order. The exact criterion is again $n(e+1)\leq t$.
+
+\begin{theorem}[Uniform resource guarantee]
+One policy works for every $s\geq2$, $b\geq B$, $0\leq k\leq K$ and either search outcome if and only if
+\[
+ K\leq\min(2,h)+B.
+\]
+\end{theorem}
+\begin{proof}
+Set $s=2$, $b=B$, $k=K$ and take the unsuccessful search outcome for necessity. Conversely, maximum retention leaves $\min(s,h)+b$ tags available, at least $\min(2,h)+B$. This covers every permitted requirement. Successful search requires no further check.
+\end{proof}
+
+\section{Sensitivity and reproduction}
+
+With no replacement and a demand of one, permission to retain a single tag is the smallest cap amendment. If the initial stock may be two, changing the cap alone cannot guarantee a demand exceeding two. Escape here means crossing out of the anomalous workshop. We have not proved departure from the factory. Even with enough tags, an additional mechanism would have to explain rescue after waiting. The text's reassurance about the following morning is not an assumed transition.
+
+The timing of W6 also matters. A continuous floor makes $C_2R_0C_2$ infeasible before W9 is reached. For the single use in W5, an entry check requires two tags, while checking both before and after requires three. A deadline for replenishment before the next shift gives no promise of delivery within five minutes. We do not model shift schedules.
+
+A separate conflict concerns color. Given a blue tag, the universal removal of non-orange tags in W9 conflicts with its preservation in T2. If T2 is an exception and the orange-red tags must remain at this step, the unique set to remove among orange-red, blue, and other tags consists of the third class. This change cannot recover tags already discarded.
+
+The search model is in \texttt{Escape.lean}. In \texttt{Glass.Search}, the theorems \texttt{escape\_iff}, \texttt{five\_probes\_fail}, and \texttt{unmodified\_route} establish the search bound, the counterexample, and the original compliance boundary. In \texttt{Model.lean}, the namespace \texttt{Glass} contains the inventory proofs. See \texttt{exact\_need} for minimum stock and \texttt{greedy\_iff} for the policy. The repair bounds are \texttt{least\_exception} and \texttt{robust\_iff}. Run \texttt{lake build} to check the proofs and \texttt{lake exe audit} to compare inventory examples. The separate search theorems certify escape.
+
+\begin{thebibliography}{9}
+\bibitem{factory} Santing Kangli (Bilibili). \href{https://rule-wiki.wikidot.com/flowlight-glass-factory}{Flowlight Glass Factory Rules}. Rules Horror Archive, revision 4, 23 September 2025. Adapted from the workshop manual and its end sheet under \href{https://creativecommons.org/licenses/by-sa/3.0/}{CC BY-SA 3.0}.
+\bibitem{ewd} E. W. Dijkstra. \href{https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD472.html}{Guarded commands, non-determinacy and formal derivation of programs}. EWD 472, University of Texas at Austin, Dijkstra Archive.
+\end{thebibliography}

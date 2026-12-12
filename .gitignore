@@ -1,0 +1,6 @@
+.lake/
+tmp/
+*.aux
+*.log
+*.out
+*.synctex.gz

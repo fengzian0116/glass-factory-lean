@@ -1,0 +1,53 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=25mm,top=26mm,bottom=25mm,headheight=16pt,headsep=9mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx}
+\usepackage{xeCJK}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolHei-Regular.otf,ItalicFont=FandolKai-Regular.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\setCJKmonofont{FandolSong-Regular.otf}
+\usepackage{fancyhdr}
+\usepackage[unicode,hidelinks]{hyperref}
+\urlstyle{same}
+\newcommand{\repo}{glass-factory-lean}
+\newcommand{\numberid}{04}
+\newcommand{\shorttitle}{流光玻璃厂规则怪谈}
+\newcommand{\home}{https://github.com/fengzian0116/\repo}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily 规则怪谈的数学分析\enspace / \enspace \numberid}
+\fancyhead[R]{\footnotesize \shorttitle\quad $\cdot$\quad Lean 4}
+\fancyfoot[L]{\scriptsize\href{\home}{\texttt{fengzian0116/\repo}}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{.2pt}
+\renewcommand{\abstractname}{摘\quad 要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\proofname}{证明}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{example}[theorem]{例}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\Study}[2]{\hypersetup{pdftitle={#1},pdfauthor={fengzian0116},pdfsubject={#2}}
+\begin{center}
+{\fontsize{18}{26}\selectfont\bfseries #1\par}
+\vspace{4pt}{\normalsize\itshape #2\par}
+\vspace{8pt}{\normalsize\texttt{fengzian0116}\enspace $\cdot$\enspace 2026 年 12 月 13 日\par}
+\end{center}}
+\newcommand{\keywords}[1]{\noindent\small{\bfseries 关键词}\quad #1\par\normalsize}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{1.7pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.21}
+\linespread{1.16}
+\raggedbottom
+\clubpenalty=8000 \widowpenalty=8000
+\begin{document}
+\input{body.tex}
+\par\medskip\noindent\rule{.25\linewidth}{.4pt}\par
+{\footnotesize\noindent 本文为独立形式化研究，未经过同行评审。原作署名及版本见参考文献。研究与写作由 Codex 辅助。本文按 \href{https://creativecommons.org/licenses/by-sa/3.0/}{CC BY-SA 3.0} 分享。\href{\home}{证明与复现实验见项目仓库}。}
+\end{document}

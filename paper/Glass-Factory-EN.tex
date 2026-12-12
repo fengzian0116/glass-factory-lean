@@ -1,0 +1,53 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=23mm,top=25mm,bottom=24mm,headheight=16pt,headsep=9mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx}
+\usepackage{xeCJK}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolHei-Regular.otf,ItalicFont=FandolKai-Regular.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\setCJKmonofont{FandolSong-Regular.otf}
+\usepackage{fancyhdr}
+\usepackage[unicode,hidelinks]{hyperref}
+\urlstyle{same}
+\newcommand{\repo}{glass-factory-lean}
+\newcommand{\numberid}{04}
+\newcommand{\shorttitle}{Flowlight Glass Factory}
+\newcommand{\home}{https://github.com/fengzian0116/\repo}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily Mathematics of Rule Horror\enspace / \enspace \numberid}
+\fancyhead[R]{\footnotesize \shorttitle\quad $\cdot$\quad Lean 4}
+\fancyfoot[L]{\scriptsize\href{\home}{\texttt{fengzian0116/\repo}}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{.2pt}
+\renewcommand{\abstractname}{Abstract}
+\renewcommand{\refname}{References}
+\renewcommand{\proofname}{Proof}
+\renewcommand{\tablename}{Table}
+\renewcommand{\figurename}{Figure}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Study}[2]{\hypersetup{pdftitle={#1},pdfauthor={fengzian0116},pdfsubject={#2}}
+\begin{center}
+{\fontsize{16}{21}\selectfont\bfseries #1\par}
+\vspace{4pt}{\normalsize\itshape #2\par}
+\vspace{8pt}{\normalsize\texttt{fengzian0116}\enspace $\cdot$\enspace 13 December 2026\par}
+\end{center}}
+\newcommand{\keywords}[1]{\noindent\small{\bfseries Keywords}\quad #1\par\normalsize}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{1.7pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.21}
+\linespread{1.00}
+\raggedbottom
+\clubpenalty=8000 \widowpenalty=8000
+\begin{document}
+\input{english.tex}
+\par\medskip\noindent\rule{.25\linewidth}{.4pt}\par
+{\footnotesize\noindent Independent research note, not peer reviewed. Written with Codex assistance. Source credits appear in the references. \href{https://creativecommons.org/licenses/by-sa/3.0/}{CC BY-SA 3.0}. \href{\home}{Lean proofs and replication files}.}
+\end{document}

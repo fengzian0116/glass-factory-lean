@@ -1,0 +1,30 @@
+import Escape
+
+#print axioms Glass.exact_need
+#print axioms Glass.impossible_iff
+#print axioms Glass.threshold
+#print axioms Glass.monotone_stock
+#print axioms Glass.greedy_iff
+#print axioms Glass.uniform_strategy
+#print axioms Glass.route_iff
+#print axioms Glass.no_stock_suffices
+#print axioms Glass.weak_reading
+#print axioms Glass.least_exception
+#print axioms Glass.robust_iff
+#print axioms Glass.one_is_least
+#print axioms Glass.continuous_floor
+#print axioms Glass.single_incident
+#print axioms Glass.blue_conflict
+#print axioms Glass.unique_exception
+#print axioms Glass.Search.live
+#print axioms Glass.Search.failure_iff
+#print axioms Glass.Search.wins_iff
+#print axioms Glass.Search.visits_cons
+#print axioms Glass.Search.visit_budget
+#print axioms Glass.Search.lower_bound
+#print axioms Glass.Search.length_sweep
+#print axioms Glass.Search.sweep_wins
+#print axioms Glass.Search.escape_iff
+#print axioms Glass.Search.five_probes_fail
+#print axioms Glass.Search.complies_iff
+#print axioms Glass.Search.unmodified_route

@@ -1,0 +1,13 @@
+name = "rules"
+version = "1.0.0"
+defaultTargets = ["Model", "Escape", "audit"]
+
+[[lean_lib]]
+name = "Model"
+
+[[lean_lib]]
+name = "Escape"
+
+[[lean_exe]]
+name = "audit"
+root = "Main"
